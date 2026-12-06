@@ -65,6 +65,33 @@ def lisa_aine():
     print('Lisatud õppeaine:', nimi)
             
 
+def lisa_ülesanne(aine, uus_aken):
+    nimi = simpledialog.askstring( #avame väikese akna ülesande nime sisestamiseks
+        "Lisa ülesanne",
+        "Sisesta ülesande nimi:",
+        parent=uus_aken
+        )
+    
+    if nimi is None: #kui kasutaja vajutab Cancel, lõpetame funktsiooni
+        return
+    
+    nimi = nimi.strip() #eemaldame nime algusest ja lõpust tühikud
+    
+    if nimi == "": #kui kasutaja ei sisestanud midagi, lõpetame funktsiooni
+        return
+    
+    ülesanne = { #loome uue ülesande sõnnastikuna
+        "nimi": nimi,
+        "tehtud": False
+        }
+    
+    ained[aine].append(ülesanne) #lisame ülesande valitud õppeaine järjendisse
+    näita_aineid() #uuendame õppeainete kaarte peaaknas
+    uus_aken.destroy() #sulgeme vana ülesannete akna
+    ava_ülesanded(aine) #avame sama õppeaine akna uuesti uuendatud andmetega
+
+
+
 def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
     
     uus_aken = tk.Toplevel(aken) #loome uue akna valitud õppeaine jaoks
@@ -108,6 +135,14 @@ def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
                 fg="#47694F"
                 )
             tekst.pack(pady=5)
+    
+    lisa_nupp = ttk.Button( #nupp ülesannete lisamiseks
+        uus_aken,
+        text="Lisa ülesanne",
+        style="Bloomie.TButton",
+        command=lambda: lisa_ülesanne(aine, uus_aken)
+        )
+    lisa_nupp.pack(pady=10) #paigutame nupu ülesannete aknasse
     
     sulge_nupp = ttk.Button(
         uus_aken,
