@@ -1,3 +1,6 @@
+import json #impordime jsoni, et salvestada programmi andmeid faili
+from pathlib import Path #impordime Pathi faili asukoha määramiseks
+
 import tkinter as tk #impordime tkinteri, mis võimaldab luua graafilise kasutajaliidese, tk = edaspidi lühemaid käske
 
 from tkinter import simpledialog # impordime simpledialogi, et küsida kasutajalt teksti eraldi aknas
@@ -36,6 +39,16 @@ stiil.configure(
 
 ained = {} # loome tühja sõnastiku õppeainete ja ülesannete hoidmiseks
 
+# Määrame faili asukoha programmi kaustas
+andmefail = Path(__file__).with_name('andmed.json')
+
+#funktsiooni õppeainete ja ülesannete salvestamiseks
+def salvesta_andmed():
+    # avame faili kirjutamiseks
+    with open(andmefail, 'w', encoding='utf-8') as fail:
+        
+        json.dump(ained, fail, ensure_ascii=False, indent=4) # salvestame sõnastiku JSON-faili
+
 def lisa_aine():
     # avame väikese akna, kus kasutaja saab sisestada õppeaine nime.
     # askstring () tagastab sisestatud teksti
@@ -60,6 +73,8 @@ def lisa_aine():
             return
     
     ained[nimi] = [] # lisame uue õppeaine sõnastikku
+    
+    salvesta_andmed() # salvestame uue õppeaine faili
             
     näita_aineid()
     print('Lisatud õppeaine:', nimi)
@@ -86,9 +101,19 @@ def lisa_ülesanne(aine, uus_aken):
         }
     
     ained[aine].append(ülesanne) #lisame ülesande valitud õppeaine järjendisse
+    salvesta_andmed() # salvestame uue ülesande faili
+    
     näita_aineid() #uuendame õppeainete kaarte peaaknas
     uus_aken.destroy() #sulgeme vana ülesannete akna
     ava_ülesanded(aine) #avame sama õppeaine akna uuesti uuendatud andmetega
+
+
+def muuda_olekut(aine, indeks, muutuja): # muudame ülesande tehtud või tegemata olekut
+    
+    ained[aine][indeks]['tehtud'] = bool(muutuja.get())  #salvestame märkeruudu väärtuse ülesande juurde
+    salvesta_andmed() # salvestame ülesande uue oleku
+    
+    näita_aineid() # uuendame õppeainete edenemist peaaknas
 
 
 
@@ -121,20 +146,23 @@ def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
         teade.pack(pady=20)
     
     else:
-        for ülesanne in ained[aine]: #käime läbi kõik valitud õppeaine ülesanded
-            if ülesanne["tehtud"]: #näitame, kas ülesanne on tehtud või tegemata
-                olek = "Tehtud"
-            else:
-                olek = "Tegemata"
+        # käime läbi kõik valitud õppeaine ülesanded
+        for indeks, ülesanne in enumerate(ained[aine]):
+            muutuja = tk.IntVar(value = int(ülesanne['tehtud']))       #loome muutuja märkeruudu oleku hoidmiseks
             
-            tekst = tk.Label(
+            märkeruut = tk.Checkbutton(     #loome märkeruudu iga ülesande jaoks
                 uus_aken,
-                text=f"{ülesanne["nimi"]} - {olek}",
-                font=("Nunito", 14),
-                bg="#F4F8EF",
-                fg="#47694F"
+                text=ülesanne['nimi'],
+                variable=muutuja,
+                font=('Nunito', 14),
+                bg='#F4F8EF',
+                fg='#47694F',
+                activebackground='#F4F8EF',
+                command=lambda i=indeks, m=muutuja: muuda_olekut(aine, i, m)
                 )
-            tekst.pack(pady=5)
+                
+            märkeruut.pack(anchor='w', padx=35, pady=5)      #paigutame märkeruudu aknasse
+                
     
     lisa_nupp = ttk.Button( #nupp ülesannete lisamiseks
         uus_aken,
@@ -151,6 +179,24 @@ def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
         command=uus_aken.destroy
         )
     sulge_nupp.pack(pady=20)
+
+# funktsioon, mis määrab lille kasvufaasi
+def lille_seisund(tehtud, kokku):
+    if kokku == 0 or tehtud == 0:       #kui ülesandeid pole või ükski pole tehtud, on lille seeme
+        return 'Seeme'
+    
+    protsent = tehtud / kokku * 100     # arvutame tehtud ülesannete protsendi
+    
+    if protsent < 50:    #kui tehtud on alla poole ülesannetest, on lill võrse
+        return 'Võrse'
+    
+    elif protsent < 100:   #kui tehtud on vähemalt pool, kuid mitte kõik, on lill nupp
+        return 'Nupp'
+    
+    else:    # kui kõik ülesanded on tehtud, hakkab lill õitsema
+        return 'Õis'
+
+
 
 def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
     
@@ -169,6 +215,8 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
             if ülesanne["tehtud"]:
                 tehtud += 1
         
+        #leiame lille kasvufaasi tehtud ülesannete põhjal
+        seisund = lille_seisund(tehtud, kokku)
         
         kaart = tk.Frame( #loome iga õppeaine jaoks valge kaardi
             ainete_raam,
@@ -184,7 +232,7 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
         # Loome iga õppeaine jaoks eraldi tekstielemendi
         aine_tekst = tk.Label(
             kaart,
-            text=f"{aine}\n{tehtud}/{kokku} ülesannet",
+            text=f"{aine}\n{tehtud}/{kokku} ülesannet\n{seisund}",
             font=('Nunito', 15),
             bg = '#FFFFFF',
             fg = '#47694F',
@@ -243,11 +291,16 @@ aine_nupp = ttk.Button(
     )
 aine_nupp.pack(pady=10) # paigutame nupu aknasse
 
+# funktsioon programmi sulgemiseks
+def sulge_programm():
+    print('Programmi sulgemine...', flush=True)
+    aken.after(100, aken.destroy)
+
 nupp =ttk.Button( #ttk.Button() loob programmi sulgemise nupu
     aken, # siia nuppu lisame
     text="Välju", #tekst nupul
     style='Välju.TButton',
-    command=aken.destroy #nupule vajutamisel suletakse aken
+    command=sulge_programm #nupule vajutamisel suletakse aken
     )
 nupp.pack(pady=30) #jätab nupu kohale ja alla 30 pikslit vaba ruumi
 
