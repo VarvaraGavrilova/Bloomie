@@ -46,19 +46,76 @@ def lisa_aine():
         parent=aken
         )
     
-    if nimi is not None: # kontrollime, kas kasutaja ei vajutanud Cancel
-        nimi = nimi.strip()
-        
-        if nimi != '': # kontrollime, et kasutaja ei sisestanud tühja nime
-            if nimi not in ained:
-                ained[nimi] = [] # lisame uue õppeaine sõnastikku
+    if nimi is None:
+        return
+    
+    nimi = nimi.strip()
+    
+    if nimi == "":
+        return
+    
+    for aine in ained:
+        if aine.casefold() == nimi.casefold():
+            print("See aine on juba olemas.") #tegime, et sama aine, mis on sisestatud erinevalt moodi ei korduks (nt MMP = mmp)
+            return
+    
+    ained[nimi] = [] # lisame uue õppeaine sõnastikku
             
-                näita_aineid()
-                print('Lisatud õppeaine:', nimi)
+    näita_aineid()
+    print('Lisatud õppeaine:', nimi)
+            
 
+def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
+    
+    uus_aken = tk.Toplevel(aken) #loome uue akna valitud õppeaine jaoks
+    
+    uus_aken.title(aine) #pealkiri
+    uus_aken.geometry("400x350") #suurus
+    uus_aken.configure(bg="#F4F8EF")
+    
+    pealkiri = tk.Label( #kuvame õppeaine nime akna ülaosas
+        uus_aken,
+        text=aine,
+        font=("Sour Gummy", 28),
+        bg="#F4F8EF",
+        fg="#47694F"
+        )
+    pealkiri.pack(pady=25)
+    
+    if len(ained[aine]) == 0: #kontrollime, kas õppeainel on ülesandeid
+        
+        teade = tk.Label( #kui ülesandeid ei ole, näitame vastavat teadet
+            uus_aken,
+            text="Ülesandeid veel ei ole.",
+            font=("Nunito", 14),
+            bg="#F4F8EF",
+            fg="#879A86"
+            )
+        teade.pack(pady=20)
+    
+    else:
+        for ülesanne in ained[aine]: #käime läbi kõik valitud õppeaine ülesanded
+            if ülesanne["tehtud"]: #näitame, kas ülesanne on tehtud või tegemata
+                olek = "Tehtud"
             else:
-                print('See õppeaine on juba olemas.')
+                olek = "Tegemata"
             
+            tekst = tk.Label(
+                uus_aken,
+                text=f"{ülesanne["nimi"]} - {olek}",
+                font=("Nunito", 14),
+                bg="#F4F8EF",
+                fg="#47694F"
+                )
+            tekst.pack(pady=5)
+    
+    sulge_nupp = ttk.Button(
+        uus_aken,
+        text="Sulge",
+        style="Välju.TButton",
+        command=uus_aken.destroy
+        )
+    sulge_nupp.pack(pady=20)
 
 def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
     
@@ -69,16 +126,47 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
 
 
     for aine in ained: # käime läbi kõik sõnastikus olevad õppeained
+        
+        kokku = len(ained[aine]) # leiame, mitu ülesannet õppeainel kokku on
+        tehtud = 0 # loendame tehtud ülesanded
+        
+        for ülesanne in ained[aine]:
+            if ülesanne["tehtud"]:
+                tehtud += 1
+        
+        
+        kaart = tk.Frame( #loome iga õppeaine jaoks valge kaardi
+            ainete_raam,
+            bg="#FFFFFF",
+            padx=20,
+            pady=12,
+            highlightbackground="#DFE9DB",
+            highlightthickness=1
+            )
+        kaart.pack(fill="x", padx=10, pady=6) # paigutame kaardi õppeainete alasse
+        
+        
         # Loome iga õppeaine jaoks eraldi tekstielemendi
         aine_tekst = tk.Label(
-            ainete_raam,
-            text=aine,
+            kaart,
+            text=f"{aine}\n{tehtud}/{kokku} ülesannet",
             font=('Nunito', 15),
-            bg = '#F4F8EF',
-            fg = '#47694F'
+            bg = '#FFFFFF',
+            fg = '#47694F',
+            justify="left"
             )
         
-        aine_tekst.pack(pady=5) # paigutame õppeaine nime aknasse
+        aine_tekst.pack(anchor="w") # paigutame õppeaine nime aknasse
+        
+        kaart.bind( #seome kaardi hiireklõpsuga
+            "<Button-1>",
+            lambda sündmus, nimi=aine: ava_ülesanded(nimi)
+            )
+        
+        aine_tekst.bind(
+            "<Button-1>",
+            lambda sündmus, nimi=aine: ava_ülesanded(nimi)
+            )
 
 pealkiri = tk.Label( #tk.Label = tekst aknasse
     aken, # siia kõik ilmub
@@ -131,6 +219,3 @@ nupp.pack(pady=30) #jätab nupu kohale ja alla 30 pikslit vaba ruumi
 aken.mainloop() # käivitame programmi graafilise kasutajaliidese, mainloop() hoiab akna avatuna ja ootab kasutaja tegevusi (nt nupu vajutamist või akna sulgemist)
 
 
-
-            
-    
