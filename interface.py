@@ -37,10 +37,27 @@ stiil.configure(
     borderwidth=0
     )
 
-ained = {} # loome tühja sõnastiku õppeainete ja ülesannete hoidmiseks
+
 
 # Määrame faili asukoha programmi kaustas
 andmefail = Path(__file__).with_name('andmed.json')
+
+# funktsioon salvestatud andmete laadimiseks
+def laadi_andmed():
+    if andmefail.exists(): #kontrollime, kas andmefail on olemas
+        # proovime lugeda andmeid JSON-failist
+        try:
+            with open(andmefail, 'r', encoding = 'utf-8') as fail:
+                return json.load(fail)
+            
+        except (json.JSONDecodeError, OSError): # kui faili ei saa lugeda, tagastame tühja sõnastiku
+            priint('Andmete laadimisel tekkis viga.')
+            return {}
+        
+    return {} # kui faili veel ei ole, alustame tühja sõnastikuga
+
+ained = laadi_andmed()
+
 
 #funktsiooni õppeainete ja ülesannete salvestamiseks
 def salvesta_andmed():
@@ -281,6 +298,7 @@ ainete_raam = tk.Frame(
 
 
 ainete_raam.pack(pady=10) #paigutame õppeainete ala tervitusteksti alla
+näita_aineid() # kuvame programmi käivitamisel salvestatud õppeained
 
 # Loome nupu uue õppeaine lisamiseks
 aine_nupp = ttk.Button(
