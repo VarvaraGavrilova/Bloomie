@@ -32,7 +32,7 @@ def laadi_andmed(): # loeb salvestatud andmed failist
                 # kontrollime iga ülesande andmeid
                 for ülesanne in ülesanded:
                     # iga ülesanne peab olema sõnastik ja ülesande nimi peab olema sõne
-                    if not isinstance(ülesanded, dict) or not isinstance(ülesanne.get('nimi'), str):
+                    if not isinstance(ülesanne, dict) or not isinstance(ülesanne.get('nimi'), str):
                         raise ValueError('Ülesande andmed on vigased.')
                     
                     # kui ülesandel puudub tehtud-väärtus, määrame selle väärtuseks False
@@ -42,8 +42,8 @@ def laadi_andmed(): # loeb salvestatud andmed failist
             # tagastame kõik loetud andmed            
             return andmed
         
-        # kui faili lugemisel või kontrollimisel tekib viga
-        except (OSError, UnicodeError, json.JSONDecodeError, ValueError):
+    # kui faili lugemisel või kontrollimisel tekib viga
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError):
             
             # näitame kasutajale veateadet
             messagebox.showerror(
@@ -53,3 +53,27 @@ def laadi_andmed(): # loeb salvestatud andmed failist
                 )
             
             raise SystemExit('Andmefaili lugemine ebaõnnestus.')   # lõpetame programmi, et vanad andmed ei kaoks
+        
+        
+def salvesta_andmed(ained): # salvestab õppeained ja ülesanded faili
+    
+    try:
+        # määrame varukoopia faili asukoha
+        varukoopia = kaust / 'andmed.backup.json'
+        
+        if andmefail.exists() and not varukoopia.exists():     #kui andmefail on olemas, aga varukoopiat ei ole, teeme olemasolevast failist varukoopia
+            shutil.copy2(andmefail, varukoopia)
+            
+        ajutine_fail = kaust / 'andmed.tmp'  # määrame ajutise faili asukoha
+        
+        with open(ajutine_fail, 'w', encoding='utf-8') as fail:     #kõigepealt salvestame andmed ajutisse faili
+            json.dump(ained, fail, ensure_ascii=False, indent=4)
+            
+        os.replace(ajutine_fail, andmefail)  #asendame vana andmefaili uue failiga
+        
+        
+    except (OSError, TypeError) as viga:    # kui salvestamisel tekib viga
+        messagebox.showerror(      #näitame kasutajale, mis läks valesti
+            'Bloomie',
+            f'Salvestamine ebaõnnestus:\n{viga}'
+            )
