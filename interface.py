@@ -400,109 +400,26 @@ def loo_aken():
     aken.bind_all("<Button-5>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
     uuenda_kõik()
 
+
+pealkirja_font = "Sour Gummy"
+teksti_font = "Nunito"
+
+def käivita():
+    global aken, pildid, ained, valitud_aine
     
+    aken = tk.Tk()
+    aken.title("Bloomie")
+    aken.geometry("1020x690")
+    aken.minsize(780, 560)
+    aken.configure(bg=taust)
     
+    pildid = {} #Tkinter vajab piltide hoidmiseks sõnastikku
+    ained = laadi_andmed()
+    valitud_aine = list(ained)[0] if ained else None
     
-
-    for aine in ained: # käime läbi kõik sõnastikus olevad õppeained
-        
-        kokku = len(ained[aine]) # leiame, mitu ülesannet õppeainel kokku on
-        tehtud = 0 # loendame tehtud ülesanded
-        
-        for ülesanne in ained[aine]:
-            if ülesanne["tehtud"]:
-                tehtud += 1
-        
-        #leiame lille kasvufaasi tehtud ülesannete põhjal
-        seisund = lille_seisund(tehtud, kokku)
-        
-        kaart = tk.Frame( #loome iga õppeaine jaoks valge kaardi
-            ainete_raam,
-            bg="#FFFFFF",
-            padx=20,
-            pady=12,
-            highlightbackground="#DFE9DB",
-            highlightthickness=1
-            )
-        kaart.pack(fill="x", padx=10, pady=6) # paigutame kaardi õppeainete alasse
-        
-        
-        # Loome iga õppeaine jaoks eraldi tekstielemendi
-        aine_tekst = tk.Label(
-            kaart,
-            text=f"{aine}\n{tehtud}/{kokku} ülesannet\n{seisund}",
-            font=('Nunito', 15),
-            bg = '#FFFFFF',
-            fg = '#47694F',
-            justify="left"
-            )
-        
-        aine_tekst.pack(anchor="w") # paigutame õppeaine nime aknasse
-        
-        kaart.bind( #seome kaardi hiireklõpsuga
-            "<Button-1>",
-            lambda sündmus, nimi=aine: ava_ülesanded(nimi)
-            )
-        
-        aine_tekst.bind(
-            "<Button-1>",
-            lambda sündmus, nimi=aine: ava_ülesanded(nimi)
-            )
-
-pealkiri = tk.Label( #tk.Label = tekst aknasse
-    aken, # siia kõik ilmub
-    text = "Bloomie",
-    font=("Sour Gummy", 40, "bold"), #kirjastiil, teksti suurus
-    bg="#F4F8EF", # taustavärv
-    fg="#47694F" # teksti värv (tume roheline)
-    )
-pealkiri.pack(pady=30) #jätab pealkirja kohale ja alla 30 pikslit vaba ruumi
+    loo_aken()
+    aken.mainloop() # käivitame programmi graafilise kasutajaliidese, mainloop() hoiab akna avatuna ja ootab kasutaja tegevusi (nt nupu vajutamist või akna sulgemist)
 
 
-# Loome tervitusteksti
-tervitus = tk.Label(
-    aken,
-    text='Tere tulemast oma õppeaeda!',
-    font=('Nunito', 16),
-    bg='#F4F8EF',
-    fg='#47694F'
-    )
-
-tervitus.pack(pady=10) # paigutame tervitusteksti pealkirja alla
-
-# loome eraldi ala õppeainete kuvamiseks
-# Frame on konteiner, mille sisse saame lisada teisi elemente
-ainete_raam = tk.Frame(
-    aken,
-    bg='#F4F8EF'
-    )
-
-
-ainete_raam.pack(pady=10) #paigutame õppeainete ala tervitusteksti alla
-näita_aineid() # kuvame programmi käivitamisel salvestatud õppeained
-
-# Loome nupu uue õppeaine lisamiseks
-aine_nupp = ttk.Button(
-    aken,
-    text='Lisa õppeaine',
-    style='Bloomie.TButton',
-    command=lisa_aine
-    )
-aine_nupp.pack(pady=10) # paigutame nupu aknasse
-
-# funktsioon programmi sulgemiseks
-def sulge_programm():
-    print('Programmi sulgemine...', flush=True)
-    aken.after(100, aken.destroy)
-
-nupp =ttk.Button( #ttk.Button() loob programmi sulgemise nupu
-    aken, # siia nuppu lisame
-    text="Välju", #tekst nupul
-    style='Välju.TButton',
-    command=sulge_programm #nupule vajutamisel suletakse aken
-    )
-nupp.pack(pady=30) #jätab nupu kohale ja alla 30 pikslit vaba ruumi
-
-aken.mainloop() # käivitame programmi graafilise kasutajaliidese, mainloop() hoiab akna avatuna ja ootab kasutaja tegevusi (nt nupu vajutamist või akna sulgemist)
-
-
+if __name__ == "__main__":
+    käivita()
