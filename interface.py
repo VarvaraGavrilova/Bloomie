@@ -45,7 +45,7 @@ def saa_lillepilt(aine, seisund):
     värvid = ["roosa", "kollane", "lilla"]
     number = sum(ord(täht) for täht in aine) % 3
     värv = värvid[number]
-    failinimed = {"Seeme": "seeme", "Võrse": "võrse", "Nupp": "nupp", "Õis", "õis"}
+    failinimed = {"Seeme": "seeme", "Võrse": "võrse", "Nupp": "nupp", "Õis": "õis"}
     failinimi = pildikaust / (failinimed[seisund] + "_" + värv + ".png")
     
     if not failinimi.exists():
@@ -58,10 +58,9 @@ def saa_lillepilt(aine, seisund):
     return pildid[str(failinimi)]
 
 
-def puhasta(raam):
+def puhasta(raam):  #eemaldame aknast varem kuvatud õppeainete nimed, nii ei teki sama õppeainet ekraanile mitu korda
     for element in raam.winfo_children():
         element.destroy()
-
 
 def uuenda_kõik():
     näita_aineid()
@@ -73,15 +72,29 @@ def uuenda_kõik():
     for ülesanne in ained.values():
         kokku += len(ülesanded)
         tehtud += loenda_tehtud(ülesanded)
-    kokkuvõte.config(text=f"{len(ained)} õppeainet * {tehtud} / {kokku} ülesannet")
+    kokkuvõte.config(text=f"{len(ained)} õppeainet • {tehtud} / {kokku} ülesannet")
 
 
 def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
     
-    # Eemaldame aknast varem kuvatud õppeainete nimed
-    # Nii ei teki sama õppeainet ekraanile mitu korda
-    for element in ainete_raam.winfo_children():
-        element.destroy()
+    koht = aia_canvas.yview()[0]
+    puhasta(aia_sisu)
+    aia_sisu.grid_columnconfigure(0, weight=1)
+    aia_sisu.grid_columnconfigure(1, weight=1)
+    
+    if not ained:
+        tk.Label(
+            aia_sisu, tet="Sinu aed ootab esimest õppeainet!\nLisa üks õppeaine, et alustada.",
+            font=(teksti_font, 13), fg=hall, bg=valge, justify="center"
+            ).grid(row=0, column=0, columnspan=2, pady=95, padx=10)
+    
+    for indeks, aine in enumerate(ained):
+        kokku = len(ained[aine])
+        tehtud = loenda_tehtud(ained[aine])
+        seisund = lille_seisund(tehtud, kokku)
+        protsent = tehtud / kokku * 100 if kokku else 0
+        valitud = (aine == valitud_aine)
+    
 
 
     for aine in ained: # käime läbi kõik sõnastikus olevad õppeained
