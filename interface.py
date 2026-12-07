@@ -211,6 +211,108 @@ def näita_ülesandeid():
         command=kustuta_aine
         ).pack(side="right")
     aken.after_idle(lambda: üles_canvas.yview_moveto(koht))
+
+
+def lisa_aine():
+    global valitud_aine
+    nimi = simpledialog.askstring("Lisa õppeaine", "Sisesta õppeaine nimi:", parent=aken)
+    if nimi is None or nimi.strip() == "":
+        return
+    nimi = nimi.strip()
+    
+    for aine in ained:
+        if aine.caswhold() == nimi.casehold():
+            messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", parent=aken)
+            return
+    
+    ained[nimi] = []
+    valitud_aine = nimi
+    salvesta_andmed(ained)
+    uuenda_kõik()
+
+
+def lisa_ülesanne():
+    if valitud_aine not in ained:
+        return
+    nimi = simpledialog.askstring("Lisa ülesanne", "Sisesta ülesande nimi:", parent=aken)
+    if nimi is None or nimi.strip == "":
+        return
+    
+    ained[valitud_aine].append({"nimi": nimi.strip(), "tehtud": False})
+    salvesta_andmed(ained)
+    uuenda_kõik
+
+def muuda_olekut(indeks, tehtud):
+    ained[valitud_aine][indeks]["tehtud"] = bool(tehtud)
+    salvesta_andmed(ained)
+    uuenda_kõik()
+
+
+def muuda_ülesannet(indeks):
+    vana_nimi = ained[valitud_aine][indeks]["nimi"]
+    nimi = simpledialog.askstring(
+        "Muuda ülesannet", "Ülesande uus nimi:", initialvalue=vana_nimi, parent=aken
+        )
+    if nimi is None or nimi.strip() == "":
+        return
+    ained[valitud_aine][indeks]["nimi"] = nimi.strip()
+    salvesta_andmed(ained)
+    uuenda_kõik()
+
+
+def kustuta_ülesanne(indeks):
+    nimi = ained[valitud_aine][indeks]["nimi"]
+    if messagebox.askyesno("Kustuta ülesanne", f"Kas kustutada ülesanne «{nimi}»?", parent=aken):
+        del ained[valitud_aine][indeks]
+        salvesta_andmed(ained)
+        uuenda_kõik()
+
+
+def muuda_aine_nime():
+    global ained, valitud_aine
+    vana_nimi = valitud_aine
+    if vana_nimi not in ained:
+        return
+    uus_nimi = simpledialog.askstring(
+        "Muuda õppeainet", "Õppeaine uus nimi:", initialvalue=vana_nimi, parent=aken
+        )
+    if uus_nimi is None or uus_nimi.strip() == "":
+        return
+    uus_nimi = uus_nimi.strip()
+    
+    for aine in ained:
+        if aine != vana_nimi and aine.casefold() == uus_nimi.casefold():
+            messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", paremt=aken)
+            return
+    
+    uued_ained = {}
+    for aine, ülesanded in ained.items():
+        if aine == vana_nimi:
+            uued_ained[uus_nimi] = ülesanded
+        else:
+            uued_ained[aine] = ülesanded
+    
+    ained = uued_ained
+    valitud_aine = uus_nimi
+    salvesta_andmed(ained)
+    uuenda_kõik()
+
+
+def kustuta_aine():
+    global valitud_aine
+    if valitud_aine not in ained:
+        return
+    nõus = messagebox.askyesno(
+        "Kustuta õppeaine", f"Kas kustutada «{valitud_aine}» ja kõik selle ülesanded",
+        parent=aken
+    )
+    if not nõus:
+        return
+    del ained[valitud_aine]
+    valitud_aine = list(ained)[0] if ained else None
+    salvesta_andmed(ained)
+    uuenda_kõik()
+    
     
     
 
