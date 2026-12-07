@@ -3,7 +3,7 @@ from pathlib import Path #impordime Pathi faili asukoha määramiseks
 from tkinter import messagebox, simpledialog, ttk
 
 from andmed import laadi_andmed, salvesta_andmed
-from kerimine import loo_keritav_ala, hiireratta_kerimine
+from keritav_ala import loo_keritav_ala, hiireratta_kerimine
 
 
 #meie programmi värvid
@@ -94,7 +94,51 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
         seisund = lille_seisund(tehtud, kokku)
         protsent = tehtud / kokku * 100 if kokku else 0
         valitud = (aine == valitud_aine)
-    
+        
+        kaart = tk.Frame(
+            aia_sisu, bg=kaart, padx=10, pady=12,
+            highlightthickness=2 if valitud else 1,
+            highlightbackground="#8FB997" if valitud else piir,
+            cursor="hand2"
+            )
+        kaart.grid(row=indeks // 2, column=indeks % 2, sticky="nsew", padx=6, pady=7)
+        kaart.grid_columnconfigure(0, weight=1)
+        
+        pilt = saalillepilt(aine, seisund)
+        if pilt is None:
+            lille_silt = tk.Label(kaart, text=seisund, bg=kaart, fg=roheline,
+                                  font=(teksti_font, 15), height=6)
+        else:
+            lille_silt = tk.Label(kaart, image=pilt, bg=kaart)
+        lille_silt.grid(row=0, column=0)
+        
+        nime_silt = tk.Label(
+            kaart, text=aine, font=(teksti_font, 12, "bold"),
+            bg=kaart, fg=roheline, wraplength=180, justify="center"
+            )
+        nime_silt.grid(row=1, column=0, pady=(0, 3))
+        
+        progressi_silt = tk.Label(
+            kaart, text=f"{tehtud} / {kokku} ülesannet • {seisund}",
+            font=(teksti_font, 10), bg=kaart, fg=hall
+            )
+        progressi_silt.grid(row=2, column=0, pady=(0, 7))
+        
+        riba = ttk.Progressbar(
+            kaart, style="Aed.Horizontal.TProgressbar", maximum=100, value=protsent
+            )
+        riba.grid(row=3, column=0, padx=12, pady=(0, 2), sticky="ew")
+        
+        for element in (kaart, lille_silt, nime_silt, progressi_silt, riba):
+            element.bind("<Button-1>", lambda e, nimi=aine: vali_aine(nimi))
+    aken.after_idle(lambda: aia_canvas.yview_moveto(koht))
+
+def vali_aine(aine):
+    global valitud_aine
+    valitud_aine = aine
+    näita_aineid()
+    näita_ülesandeid()
+
 
 
     for aine in ained: # käime läbi kõik sõnastikus olevad õppeained
