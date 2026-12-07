@@ -140,6 +140,79 @@ def vali_aine(aine):
     näita_ülesandeid()
 
 
+def näita_ülesandeid():
+    koht = üles_canvas.yview()[0]
+    puhasta(üles_sisu)
+    puhasta(aine_teave)
+    puhasta(nuppude_ala)
+    
+    if valitud_aine not in ained:
+        tk.Label(
+            üles_sisu, text="Vali vasakult õppeaine, \net näha selle ülesandeid.",
+            bg=valge, fg=hall, font=(teksti_font, 13), justify="center"
+            ).pack(pady=70)
+        return
+    
+    tehtud = loenda_tehtud(ained[valitud_aine])
+    kokku = len(ained[valitud_aine])
+    protsent = tehtud / kokku * 100if kokku else 0
+    
+    tk.Label(
+        aine_teave, text=velitud_aine, font=(teksti_font, 15, "bold"),
+        bg=valge, fg=roheline, wraplength=260, justify="left"
+        ).pack(anchor="w")
+    tk.Label(
+        aine_teave, text=f"{tehtud} / {kokku} ülesannet tehtud",
+        font=(teksti_font, 10), bg=valge, fg=hall
+        ).pack(anchor="w", pady=(3, 5))
+    ttk.Progressbar(
+        aine_teave, style="Aed.Horizontal.TProgressbar", maximum=100, value=protsent
+        ).pack(fill="x", pady=(0, 7))
+    
+    if not ained[valitud_aine]:
+        tk.Label(
+            üles_sisu, text="Ülesandeid veel ei ole.\nLisa oma esimene ülesanne!",
+            bg=valge, fg=hall, font=(teksti_font, 12), justify="center"
+            ).pack(pady=50)
+    
+    for indeks, ülesanne in enumerate(ained[valitud_aine]):
+        rida = tk.Frame(üles_sisu, bg=kaart, padx=9, pady=8)
+        rida.pack(fill="x", padx=5, pady=5)
+        
+        märgitud = tk.BooleanVar(value=ülesanne["tehtud"])
+        tk.Checkbutton(
+            rida, text=ülesanne["nimi"], variable=märgitud,
+            bg=kaart, activebackground=kaart,
+            fg=hall if ülesanne ["tehtud"] else roheline,
+            font=(teksti_font, 12), anchor="w", justify="left", wraplength=235,
+            command=lambda i=indeks, m=märgitud: muuda_olekut(i, m.get())
+            ).pack(side="left", fill="x", expand=True)
+        
+        ttk.Button(
+            rida, text="✎", width=3, style="Väike.TButton",
+            command=lambda i=indeks: muuda_ülesannet(i)
+            ).pack(side="right", padx=(4, 0))
+        ttk.Button(
+            rida, text="x", width=3, style="Oht.TButton",
+            command=lambda i=indeks: kustuta_ülesanne(i)
+            ).pack(side="right", padx=(4, 0))
+    
+    ttk.Button(
+        nuppude_ala, text="+ Lisa ülesanne", style="Bloomie.TButton",
+        command=lisa_ülesanne
+        ).pack(fill="x", pady=(0, 9))
+    tk.Frame(nuppude_ala, height=1, bg=piir).pack(fill="x", pady=(0, 9))
+    ttk.Button(
+        nuppude_ala, text="Muuda aine nime", style="Väike.TButton",
+        command=muuda_aine_nime
+        ).pack(side="left")
+    ttk.Button(
+        nuppude_ala, text="Kustuta aine", style="Oht.TButton",
+        command=kustuta_aine
+        ).pack(side="right")
+    aken.after_idle(lambda: üles_canvas.yview_moveto(koht))
+    
+    
 
     for aine in ained: # käime läbi kõik sõnastikus olevad õppeained
         
