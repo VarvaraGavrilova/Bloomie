@@ -1,11 +1,5 @@
 {
-    "mmp": [
-        {
-            "nimi": "k1",
-            "tehtud": true
-        }
-    ],
-    "matemaatika": [
+    "MMP": [
         {
             "nimi": "k1",
             "tehtud": true
