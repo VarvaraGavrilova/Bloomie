@@ -8,7 +8,7 @@ from tkinter import ttk
 
 aken = tk.Tk() #loome programmi peaakna, tk.Tk() loob uue akna ja salvestame selle muutujasse
 aken.title("Bloomie") #pealkiri
-aken.geometry("600x450") #akna suurus
+aken.geometry("900x650") #akna suurus
 aken.configure(bg="#F4F8EF") #tausta värv (hele roheline)
 
 #Loome nuppude jaoks oma kujunduse
