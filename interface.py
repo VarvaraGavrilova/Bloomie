@@ -9,7 +9,7 @@ from keritav_ala import loo_keritav_ala, hiireratta_kerimine
 #meie programmi värvid
 taust = "#F4F8EF"
 valge = "#FFFFFF"
-kaart = "#F6FAF4"
+kaart_värv = "#F6FAF4"
 roheline = "#47694F"
 # hele_roheline = "#B7D7B5"
 hall = "#829A85"
@@ -69,7 +69,7 @@ def uuenda_kõik():
     kokku = 0
     tehtud = 0
     
-    for ülesanne in ained.values():
+    for ülesanded in ained.values():
         kokku += len(ülesanded)
         tehtud += loenda_tehtud(ülesanded)
     kokkuvõte.config(text=f"{len(ained)} õppeainet • {tehtud} / {kokku} ülesannet")
@@ -84,7 +84,7 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
     
     if not ained:
         tk.Label(
-            aia_sisu, tet="Sinu aed ootab esimest õppeainet!\nLisa üks õppeaine, et alustada.",
+            aia_sisu, text="Sinu aed ootab esimest õppeainet!\nLisa üks õppeaine, et alustada.",
             font=(teksti_font, 13), fg=hall, bg=valge, justify="center"
             ).grid(row=0, column=0, columnspan=2, pady=95, padx=10)
     
@@ -96,7 +96,7 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
         valitud = (aine == valitud_aine)
         
         kaart = tk.Frame(
-            aia_sisu, bg=kaart, padx=10, pady=12,
+            aia_sisu, bg=kaart_värv, padx=10, pady=12,
             highlightthickness=2 if valitud else 1,
             highlightbackground="#8FB997" if valitud else piir,
             cursor="hand2"
@@ -104,23 +104,23 @@ def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
         kaart.grid(row=indeks // 2, column=indeks % 2, sticky="nsew", padx=6, pady=7)
         kaart.grid_columnconfigure(0, weight=1)
         
-        pilt = saalillepilt(aine, seisund)
+        pilt = saa_lillepilt(aine, seisund)
         if pilt is None:
-            lille_silt = tk.Label(kaart, text=seisund, bg=kaart, fg=roheline,
+            lille_silt = tk.Label(kaart, text=seisund, bg=kaart_värv, fg=roheline,
                                   font=(teksti_font, 15), height=6)
         else:
-            lille_silt = tk.Label(kaart, image=pilt, bg=kaart)
+            lille_silt = tk.Label(kaart, image=pilt, bg=kaart_värv)
         lille_silt.grid(row=0, column=0)
         
         nime_silt = tk.Label(
             kaart, text=aine, font=(teksti_font, 12, "bold"),
-            bg=kaart, fg=roheline, wraplength=180, justify="center"
+            bg=kaart_värv, fg=roheline, wraplength=180, justify="center"
             )
         nime_silt.grid(row=1, column=0, pady=(0, 3))
         
         progressi_silt = tk.Label(
             kaart, text=f"{tehtud} / {kokku} ülesannet • {seisund}",
-            font=(teksti_font, 10), bg=kaart, fg=hall
+            font=(teksti_font, 10), bg=kaart_värv, fg=hall
             )
         progressi_silt.grid(row=2, column=0, pady=(0, 7))
         
@@ -155,10 +155,10 @@ def näita_ülesandeid():
     
     tehtud = loenda_tehtud(ained[valitud_aine])
     kokku = len(ained[valitud_aine])
-    protsent = tehtud / kokku * 100if kokku else 0
+    protsent = tehtud / kokku * 100 if kokku else 0
     
     tk.Label(
-        aine_teave, text=velitud_aine, font=(teksti_font, 15, "bold"),
+        aine_teave, text=valitud_aine, font=(teksti_font, 15, "bold"),
         bg=valge, fg=roheline, wraplength=260, justify="left"
         ).pack(anchor="w")
     tk.Label(
@@ -176,13 +176,13 @@ def näita_ülesandeid():
             ).pack(pady=50)
     
     for indeks, ülesanne in enumerate(ained[valitud_aine]):
-        rida = tk.Frame(üles_sisu, bg=kaart, padx=9, pady=8)
+        rida = tk.Frame(üles_sisu, bg=kaart_värv, padx=9, pady=8)
         rida.pack(fill="x", padx=5, pady=5)
         
         märgitud = tk.BooleanVar(value=ülesanne["tehtud"])
         tk.Checkbutton(
             rida, text=ülesanne["nimi"], variable=märgitud,
-            bg=kaart, activebackground=kaart,
+            bg=kaart_värv, activebackground=kaart_värv,
             fg=hall if ülesanne ["tehtud"] else roheline,
             font=(teksti_font, 12), anchor="w", justify="left", wraplength=235,
             command=lambda i=indeks, m=märgitud: muuda_olekut(i, m.get())
@@ -221,7 +221,7 @@ def lisa_aine():
     nimi = nimi.strip()
     
     for aine in ained:
-        if aine.caswhold() == nimi.casehold():
+        if aine.casehold() == nimi.casehold():
             messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", parent=aken)
             return
     
@@ -235,12 +235,12 @@ def lisa_ülesanne():
     if valitud_aine not in ained:
         return
     nimi = simpledialog.askstring("Lisa ülesanne", "Sisesta ülesande nimi:", parent=aken)
-    if nimi is None or nimi.strip == "":
+    if nimi is None or nimi.strip() == "":
         return
     
     ained[valitud_aine].append({"nimi": nimi.strip(), "tehtud": False})
     salvesta_andmed(ained)
-    uuenda_kõik
+    uuenda_kõik()
 
 def muuda_olekut(indeks, tehtud):
     ained[valitud_aine][indeks]["tehtud"] = bool(tehtud)
@@ -282,7 +282,7 @@ def muuda_aine_nime():
     
     for aine in ained:
         if aine != vana_nimi and aine.casefold() == uus_nimi.casefold():
-            messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", paremt=aken)
+            messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", parent=aken)
             return
     
     uued_ained = {}
@@ -339,7 +339,7 @@ def loo_aken():
     global kokkuvõte, aia_canvas, aia_sisu, üles_canvas, üles_sisu
     global aine_teave, nuppude_ala
     
-    loo stiilid()
+    loo_stiilid()
     
     päis = tk.Frame(aken, bg=taust)
     päis.pack(fill="x", padx=26, pady=(19, 9))
@@ -356,7 +356,7 @@ def loo_aken():
     
     põhiala = tk.Frame(aken, bg=taust)
     põhiala.pack(fill="both", expand=True, padx=22, pady=(5, 16))
-    põhiala.grid_columnconfigure(0, weight=3, unoform="paneel")
+    põhiala.grid_columnconfigure(0, weight=3, uniform="paneel")
     põhiala.grid_columnconfigure(1, weight=2, uniform="paneel")
     põhiala.grid_rowconfigure(0, weight=1)
     
@@ -377,7 +377,7 @@ def loo_aken():
         bg=valge, fg=roheline
         ).pack(side="left")
     ttk.Button(
-        aia_päis, text"+ Lisa õppeaine", style="Bloomie.TButton", command=lisa_aine
+        aia_päis, text="+ Lisa õppeaine", style="Bloomie.TButton", command=lisa_aine
         ).pack(side="right")
     aia_ala, aia_canvas, aia_sisu = loo_keritav_ala(aia_paneel)
     aia_ala.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 14))
@@ -395,7 +395,7 @@ def loo_aken():
     nuppude_ala = tk.Frame(üles_paneel, bg=valge)
     nuppude_ala.grid(row=3, column=0, sticky="ew", padx=18, pady=(10, 18))
     
-    aken.bind_all("MouseWheel>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
+    aken.bind_all("<MouseWheel>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
     aken.bind_all("<Button-4>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
     aken.bind_all("<Button-5>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
     uuenda_kõik()
