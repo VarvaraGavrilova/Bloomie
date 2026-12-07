@@ -312,6 +312,94 @@ def kustuta_aine():
     valitud_aine = list(ained)[0] if ained else None
     salvesta_andmed(ained)
     uuenda_kõik()
+
+
+def loo_stiilid():
+    stiil = ttk.Style()
+    stiil.theme_use("clam")
+    stiil.configure(
+        "Bloomie.TButton", font=(teksti_font, 12, "bold"),
+        background="#B7D7B5", foreground="#30573A", padding=(14, 9), borderwidth=0
+        )
+    stiil.configure(
+        "Väike.TButton", font=(teksti_font, 10),
+        background="#E8F0E4", foreground=roheline, padding=(9, 6), borderwidth=0
+        )
+    stiil.configure(
+        "Oht.TButton", font=(teksti_font, 10),
+        background="#F8E9E8", foreground="#955D5D", padding=(9, 6), borderwidth=0
+        )
+    stiil.configure(
+        "Aed.Horizontal.TProgressbar", troughcolor="#E6EFE1",
+        background="#7EAF89", thickness=9, borderwidth=0
+        )
+
+
+def loo_aken():
+    global kokkuvõte, aia_canvas, aia_sisu, üles_canvas, üles_sisu
+    global aine_teave, nuppude_ala
+    
+    loo stiilid()
+    
+    päis = tk.Frame(aken, bg=taust)
+    päis.pack(fill="x", padx=26, pady=(19, 9))
+    tk.Label(
+        päis, text="Bloomie", font=(pealkirja_font, 40, "bold"),
+        bg=taust, fg=roheline
+    ).pack(side="left")
+    tk.Label(
+        päis, text="Sinu väike õppeaed", font=(teksti_font, 12),
+        bg=taust, fg=hall
+        ).pack(side="left", padx=18, pady=(14, 0))
+    kokkuvõte = tk.Label(päis, font=(teksti_font, 11), bg=taust, fg=hall)
+    kokkuvõte.pack(side="right", pady=(16, 0))
+    
+    põhiala = tk.Frame(aken, bg=taust)
+    põhiala.pack(fill="both", expand=True, padx=22, pady=(5, 16))
+    põhiala.grid_columnconfigure(0, weight=3, unoform="paneel")
+    põhiala.grid_columnconfigure(1, weight=2, uniform="paneel")
+    põhiala.grid_rowconfigure(0, weight=1)
+    
+    aia_paneel = tk.Frame(põhiala, bg=valge, highlightthickness=1, highlightbackground=piir)
+    aia_paneel.grid(row=0, column=0, sticky="nsew", padx=(0, 7))
+    aia_paneel.grid_rowconfigure(1, weight=1)
+    aia_paneel.grid_columnconfigure(0, weight=1)
+    
+    üles_paneel = tk.Frame(põhiala, bg=valge, highlightthickness=1, highlightbackground=piir)
+    üles_paneel.grid(row=0, column=1, sticky="nsew", padx=(7, 0))
+    üles_paneel.grid_rowconfigure(2, weight=1)
+    üles_paneel.grid_columnconfigure(0, weight=1)
+    
+    aia_päis = tk.Frame(aia_paneel, bg=valge)
+    aia_päis.grid(row=0, column=0, sticky="ew", padx=18, pady=(18, 12))
+    tk.Label(
+        aia_päis, text="Minu aed", font=(teksti_font, 18, "bold"),
+        bg=valge, fg=roheline
+        ).pack(side="left")
+    ttk.Button(
+        aia_päis, text"+ Lisa õppeaine", style="Bloomie.TButton", command=lisa_aine
+        ).pack(side="right")
+    aia_ala, aia_canvas, aia_sisu = loo_keritav_ala(aia_paneel)
+    aia_ala.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 14))
+    
+    üles_päis = tk.Frame(üles_paneel, bg=valge)
+    üles_päis.grid(row=0, column=0, sticky="ew", padx=18, pady=(18, 10))
+    tk.Label(
+        üles_päis, text="Ülesanded", font=(teksti_font, 18, "bold"),
+        bg=valge, fg=roheline
+        ).pack(side="left")
+    aine_teave = tk.Frame(üles_paneel, bg=valge)
+    aine_teave.grid(row=1, column=0, sticky="ew", padx=18, pady=(4, 9))
+    üles_ala, üles_canvas, üles_sisu = loo_keritav_ala(üles_paneel)
+    üles_ala.grid(row=2, column=0, sticky="nsew", padx=13)
+    nuppude_ala = tk.Frame(üles_paneel, bg=valge)
+    nuppude_ala.grid(row=3, column=0, sticky="ew", padx=18, pady=(10, 18))
+    
+    aken.bind_all("MouseWheel>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
+    aken.bind_all("<Button-4>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
+    aken.bind_all("<Button-5>", lambda e: hiireratta_kerimine(e, aia_canvas, üles_canvas))
+    uuenda_kõik()
+
     
     
     
