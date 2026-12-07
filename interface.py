@@ -1,218 +1,79 @@
-import json #impordime jsoni, et salvestada programmi andmeid faili
-from pathlib import Path #impordime Pathi faili asukoha määramiseks
-
 import tkinter as tk #impordime tkinteri, mis võimaldab luua graafilise kasutajaliidese, tk = edaspidi lühemaid käske
+from pathlib import Path #impordime Pathi faili asukoha määramiseks
+from tkinter import messagebox, simpledialog, ttk
 
-from tkinter import simpledialog # impordime simpledialogi, et küsida kasutajalt teksti eraldi aknas
-from tkinter import ttk
-
-aken = tk.Tk() #loome programmi peaakna, tk.Tk() loob uue akna ja salvestame selle muutujasse
-aken.title("Bloomie") #pealkiri
-aken.geometry("900x650") #akna suurus
-aken.configure(bg="#F4F8EF") #tausta värv (hele roheline)
-
-#Loome nuppude jaoks oma kujunduse
-stiil = ttk.Style()
-
-#kasutame teemat, mis võimaldab muuta nuppude värve
-stiil.theme_use('clam')
-
-#määrame peamise nupu välimuse
-stiil.configure(
-    'Bloomie.TButton',
-    font=('Nunito', 15, 'bold'),
-    background='#B7D7B5',
-    foreground='#30573A',
-    padding=(20, 12),
-    borderwidth=0
-    )
-
-# määrame väljumisnupu välimuse
-stiil.configure(
-    'Välju.TButton',
-    font=('Nunito', 14),
-    background='#E7EDE4',
-    foreground='#47694F',
-    padding=(15, 8),
-    borderwidth=0
-    )
+from andmed import laadi_andmed, salvesta_andmed
+from kerimine import loo_keritav_ala, hiireratta_kerimine
 
 
+#meie programmi värvid
+taust = "#F4F8EF"
+valge = "#FFFFFF"
+kaart = "#F6FAF4"
+roheline = "#47694F"
+# hele_roheline = "#B7D7B5"
+hall = "#829A85"
+piir = "#DFE9DB"
 
-# Määrame faili asukoha programmi kaustas
-andmefail = Path(__file__).with_name('andmed.json')
-
-# funktsioon salvestatud andmete laadimiseks
-def laadi_andmed():
-    if andmefail.exists(): #kontrollime, kas andmefail on olemas
-        # proovime lugeda andmeid JSON-failist
-        try:
-            with open(andmefail, 'r', encoding = 'utf-8') as fail:
-                return json.load(fail)
-            
-        except (json.JSONDecodeError, OSError): # kui faili ei saa lugeda, tagastame tühja sõnastiku
-            print('Andmete laadimisel tekkis viga.')
-            return {}
-        
-    return {} # kui faili veel ei ole, alustame tühja sõnastikuga
-
-ained = laadi_andmed()
+pildikaust = Path(__file__).parent / "lilled"
 
 
-#funktsiooni õppeainete ja ülesannete salvestamiseks
-def salvesta_andmed():
-    # avame faili kirjutamiseks
-    with open(andmefail, 'w', encoding='utf-8') as fail:
-        
-        json.dump(ained, fail, ensure_ascii=False, indent=4) # salvestame sõnastiku JSON-faili
-
-def lisa_aine():
-    # avame väikese akna, kus kasutaja saab sisestada õppeaine nime.
-    # askstring () tagastab sisestatud teksti
-    # kui kasutaja vajutab Cancel, tagastatakse None
-    nimi = simpledialog.askstring(
-        'Lisa õppeaine',
-        'Sisesta õppeaine nimi: ',
-        parent=aken
-        )
-    
-    if nimi is None:
-        return
-    
-    nimi = nimi.strip()
-    
-    if nimi == "":
-        return
-    
-    for aine in ained:
-        if aine.casefold() == nimi.casefold():
-            print("See aine on juba olemas.") #tegime, et sama aine, mis on sisestatud erinevalt moodi ei korduks (nt MMP = mmp)
-            return
-    
-    ained[nimi] = [] # lisame uue õppeaine sõnastikku
-    
-    salvesta_andmed() # salvestame uue õppeaine faili
-            
-    näita_aineid()
-    print('Lisatud õppeaine:', nimi)
-            
-
-def lisa_ülesanne(aine, uus_aken):
-    nimi = simpledialog.askstring( #avame väikese akna ülesande nime sisestamiseks
-        "Lisa ülesanne",
-        "Sisesta ülesande nimi:",
-        parent=uus_aken
-        )
-    
-    if nimi is None: #kui kasutaja vajutab Cancel, lõpetame funktsiooni
-        return
-    
-    nimi = nimi.strip() #eemaldame nime algusest ja lõpust tühikud
-    
-    if nimi == "": #kui kasutaja ei sisestanud midagi, lõpetame funktsiooni
-        return
-    
-    ülesanne = { #loome uue ülesande sõnnastikuna
-        "nimi": nimi,
-        "tehtud": False
-        }
-    
-    ained[aine].append(ülesanne) #lisame ülesande valitud õppeaine järjendisse
-    salvesta_andmed() # salvestame uue ülesande faili
-    
-    näita_aineid() #uuendame õppeainete kaarte peaaknas
-    uus_aken.destroy() #sulgeme vana ülesannete akna
-    ava_ülesanded(aine) #avame sama õppeaine akna uuesti uuendatud andmetega
+def loenda_tehtud(ülesanded):
+    tehtud = 0
+    for ülesanne in ülesanded:
+        if ülesanne["tehtud"]:
+            tehtud += 1
+    return tehtud
 
 
-def muuda_olekut(aine, indeks, muutuja): # muudame ülesande tehtud või tegemata olekut
-    
-    ained[aine][indeks]['tehtud'] = bool(muutuja.get())  #salvestame märkeruudu väärtuse ülesande juurde
-    salvesta_andmed() # salvestame ülesande uue oleku
-    
-    näita_aineid() # uuendame õppeainete edenemist peaaknas
-
-
-
-def ava_ülesanded(aine): #funktsioon valitud õppeaine ülesannete kuvamiseks
-    
-    uus_aken = tk.Toplevel(aken) #loome uue akna valitud õppeaine jaoks
-    
-    uus_aken.title(aine) #pealkiri
-    uus_aken.geometry("400x350") #suurus
-    uus_aken.configure(bg="#F4F8EF")
-    
-    pealkiri = tk.Label( #kuvame õppeaine nime akna ülaosas
-        uus_aken,
-        text=aine,
-        font=("Sour Gummy", 28),
-        bg="#F4F8EF",
-        fg="#47694F"
-        )
-    pealkiri.pack(pady=25)
-    
-    if len(ained[aine]) == 0: #kontrollime, kas õppeainel on ülesandeid
-        
-        teade = tk.Label( #kui ülesandeid ei ole, näitame vastavat teadet
-            uus_aken,
-            text="Ülesandeid veel ei ole.",
-            font=("Nunito", 14),
-            bg="#F4F8EF",
-            fg="#879A86"
-            )
-        teade.pack(pady=20)
-    
-    else:
-        # käime läbi kõik valitud õppeaine ülesanded
-        for indeks, ülesanne in enumerate(ained[aine]):
-            muutuja = tk.IntVar(value = int(ülesanne['tehtud']))       #loome muutuja märkeruudu oleku hoidmiseks
-            
-            märkeruut = tk.Checkbutton(     #loome märkeruudu iga ülesande jaoks
-                uus_aken,
-                text=ülesanne['nimi'],
-                variable=muutuja,
-                font=('Nunito', 14),
-                bg='#F4F8EF',
-                fg='#47694F',
-                activebackground='#F4F8EF',
-                command=lambda i=indeks, m=muutuja: muuda_olekut(aine, i, m)
-                )
-                
-            märkeruut.pack(anchor='w', padx=35, pady=5)      #paigutame märkeruudu aknasse
-                
-    
-    lisa_nupp = ttk.Button( #nupp ülesannete lisamiseks
-        uus_aken,
-        text="Lisa ülesanne",
-        style="Bloomie.TButton",
-        command=lambda: lisa_ülesanne(aine, uus_aken)
-        )
-    lisa_nupp.pack(pady=10) #paigutame nupu ülesannete aknasse
-    
-    sulge_nupp = ttk.Button(
-        uus_aken,
-        text="Sulge",
-        style="Välju.TButton",
-        command=uus_aken.destroy
-        )
-    sulge_nupp.pack(pady=20)
-
-# funktsioon, mis määrab lille kasvufaasi
 def lille_seisund(tehtud, kokku):
     if kokku == 0 or tehtud == 0:       #kui ülesandeid pole või ükski pole tehtud, on lille seeme
-        return 'Seeme'
+        return "Seeme"
     
     protsent = tehtud / kokku * 100     # arvutame tehtud ülesannete protsendi
     
     if protsent < 50:    #kui tehtud on alla poole ülesannetest, on lill võrse
-        return 'Võrse'
+        return "Võrse"
     
     elif protsent < 100:   #kui tehtud on vähemalt pool, kuid mitte kõik, on lill nupp
-        return 'Nupp'
+        return "Nupp"
     
     else:    # kui kõik ülesanded on tehtud, hakkab lill õitsema
-        return 'Õis'
+        return "Õis"
 
+def saa_lillepilt(aine, seisund):
+    värvid = ["roosa", "kollane", "lilla"]
+    number = sum(ord(täht) for täht in aine) % 3
+    värv = värvid[number]
+    failinimed = {"Seeme": "seeme", "Võrse": "võrse", "Nupp": "nupp", "Õis", "õis"}
+    failinimi = pildikaust / (failinimed[seisund] + "_" + värv + ".png")
+    
+    if not failinimi.exists():
+        return None
+    if str(failinimi) not in pildid:
+        try:
+            pildid[str(failinimi)] = tk.PhotoImage(file=str(failinimi))
+        except tk.TclError:
+            return None
+    return pildid[str(failinimi)]
+
+
+def puhasta(raam):
+    for element in raam.winfo_children():
+        element.destroy()
+
+
+def uuenda_kõik():
+    näita_aineid()
+    näita_ülesandeid()
+    
+    kokku = 0
+    tehtud = 0
+    
+    for ülesanne in ained.values():
+        kokku += len(ülesanded)
+        tehtud += loenda_tehtud(ülesanded)
+    kokkuvõte.config(text=f"{len(ained)} õppeainet * {tehtud} / {kokku} ülesannet")
 
 
 def näita_aineid(): #funktsioon, mis kuvab õppeained programmi aknas
