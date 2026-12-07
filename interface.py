@@ -51,7 +51,7 @@ def laadi_andmed():
                 return json.load(fail)
             
         except (json.JSONDecodeError, OSError): # kui faili ei saa lugeda, tagastame tühja sõnastiku
-            priint('Andmete laadimisel tekkis viga.')
+            print('Andmete laadimisel tekkis viga.')
             return {}
         
     return {} # kui faili veel ei ole, alustame tühja sõnastikuga
