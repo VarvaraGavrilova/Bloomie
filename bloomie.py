@@ -14,10 +14,11 @@
 # Andmed salvestatakse faili andmed.json
 
 
-import tkinter as tk #impordime tkinteri, mis võimaldab luua graafilise kasutajaliidese, tk = edaspidi lühemaid käske
-from pathlib import Path #impordime Pathi faili asukoha määramiseks
-from tkinter import messagebox, simpledialog, ttk
+import tkinter as tk #kasutame tkinteri graafilise kasutajaliidese loomiseks
+from pathlib import Path #aitab leida pildikausta asukoha
+from tkinter import messagebox, simpledialog, ttk #messagebox näitab teateid, simpledialog küsib kasutajalt teksti ja ttk annab valmis kujundusega nupud
 
+#kasutame kahes teises failis tehtud abifunktsioone
 from andmed import laadi_andmed, salvesta_andmed
 from keritav_ala import loo_keritav_ala, hiireratta_kerimine
 
@@ -30,10 +31,10 @@ roheline = "#47694F"
 hall = "#829A85"
 piir = "#DFE9DB"
 
-pildikaust = Path(__file__).parent / "lilled"
+pildikaust = Path(__file__).parent / "lilled" #lillepildid asuvad kaustas "lilled", mis on interface.py kõrval
 
 
-def loenda_tehtud(ülesanded):
+def loenda_tehtud(ülesanded): #loendame, mitu ülesannet on ühes õppeaines tehtud
     tehtud = 0
     for ülesanne in ülesanded:
         if ülesanne["tehtud"]:
@@ -41,7 +42,7 @@ def loenda_tehtud(ülesanded):
     return tehtud
 
 
-def lille_seisund(tehtud, kokku):
+def lille_seisund(tehtud, kokku): #lille kasvufaas sõltub sellest, kui suur osa ülesannetest on tehtud
     if kokku == 0 or tehtud == 0:       #kui ülesandeid pole või ükski pole tehtud, on lille seeme
         return "Seeme"
     
@@ -53,17 +54,18 @@ def lille_seisund(tehtud, kokku):
     elif protsent < 100:   #kui tehtud on vähemalt pool, kuid mitte kõik, on lill nupp
         return "Nupp"
     
-    else:    # kui kõik ülesanded on tehtud, hakkab lill õitsema
+    else:    # kui kõik ülesanded on tehtud, hakkab lill õitsema (on lill õis)
         return "Õis"
 
-def saa_lillepilt(aine, seisund):
+def saa_lillepilt(aine, seisund): #leiame õppeainele sobiva lillepildi
     värvid = ["roosa", "kollane", "lilla"]
-    number = sum(ord(täht) for täht in aine) % 3
+    number = sum(ord(täht) for täht in aine) % 3 #valime aine nime põhjal ühe kolmest värvist, et sama aine lill ei muutuks juhuslikult
     värv = värvid[number]
+    #iga kasvufaili jaoks on eraldi pildifail
     failinimed = {"Seeme": "seeme", "Võrse": "võrse", "Nupp": "nupp", "Õis": "õis"}
     failinimi = pildikaust / (failinimed[seisund] + "_" + värv + ".png")
     
-    if not failinimi.exists():
+    if not failinimi.exists(): #
         return None
     if str(failinimi) not in pildid:
         try:
@@ -236,7 +238,7 @@ def lisa_aine():
     nimi = nimi.strip()
     
     for aine in ained:
-        if aine.casehold() == nimi.casehold():
+        if aine.casefold() == nimi.casefold():
             messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", parent=aken)
             return
     
