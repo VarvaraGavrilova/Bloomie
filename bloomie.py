@@ -1,3 +1,19 @@
+# Projekti nimi: Bloomie
+# Autorid: Elmira Rafiyeva, Varvara Gavrilova
+
+# Bloomie on õppeülesannete haldamise programm, kus iga õppeaine jaoks kasvab virtuaalne lill.
+# Ülesannete täitmisel lill kasvab ja lõpuks õitseb.
+
+# Programmi käivitamine:
+# 1. Ava fail interface.py Thonnys
+# 2. Käivita programm (F5)
+# 3. Lisa õppeaineid ja ülesandeid ning märgi need tehtuks
+
+# Programmi töötamiseks on vaja faile:
+# andmed.py, keritav_ala.py ja kausta lilled
+# Andmed salvestatakse faili andmed.json
+
+
 import tkinter as tk #impordime tkinteri, mis võimaldab luua graafilise kasutajaliidese, tk = edaspidi lühemaid käske
 from pathlib import Path #impordime Pathi faili asukoha määramiseks
 from tkinter import messagebox, simpledialog, ttk
