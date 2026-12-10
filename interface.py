@@ -221,7 +221,7 @@ def lisa_aine():
     nimi = nimi.strip()
     
     for aine in ained:
-        if aine.casehold() == nimi.casehold():
+        if aine.casefold() == nimi.casefold():
             messagebox.showinfo("Bloomie", "See õppeaine on juba olemas!", parent=aken)
             return
     
