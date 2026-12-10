@@ -6,6 +6,15 @@ __pycache__/
 .venv/
 
 # Kasutaja salvestatud andmed
+andmed.json
+andmed.backup.json
+andmed.tmp
 bloomie_data.json
+
+# Maci süsteemifailid
 .DS_Store
 Icon?
+
+# Üleliigsed kaustad
+__MACOSX/
+lilled copy/
