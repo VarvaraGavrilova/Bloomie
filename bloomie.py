@@ -5,7 +5,7 @@
 # Ülesannete täitmisel lill kasvab ja lõpuks õitseb.
 
 # Programmi käivitamine:
-# 1. Ava fail interface.py Thonnys
+# 1. Ava fail bloomie.py Thonnys
 # 2. Käivita programm (F5)
 # 3. Lisa õppeaineid ja ülesandeid ning märgi need tehtuks
 
