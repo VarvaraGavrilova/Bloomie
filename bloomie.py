@@ -328,7 +328,7 @@ def kustuta_aine(): #kustutame õppeaine koos tema ülesannetega, kui kasutaja s
     if valitud_aine not in ained:
         return
     nõus = messagebox.askyesno(
-        "Kustuta õppeaine", f"Kas kustutada «{valitud_aine}» ja kõik selle ülesanded",
+        "Kustuta õppeaine", f"Kas kustutada «{valitud_aine}» ja kõik selle ülesanded?",
         parent=aken
     )
     if not nõus:

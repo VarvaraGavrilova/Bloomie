@@ -7,7 +7,7 @@ def loo_keritav_ala(vanem, taust='#FFFFFF'):   #loob ala, mida saab üles ja all
     # loome raami
     väline = tk.Frame(vanem, bg=taust)
     
-    # looma ala, kus näitame ülesandeid või õppeaineid
+    # loome ala, kus näitame ülesandeid või õppeaineid
     canvas = tk.Canvas(väline, bg=taust, highlightthickness=0)
     
     
@@ -20,7 +20,7 @@ def loo_keritav_ala(vanem, taust='#FFFFFF'):   #loob ala, mida saab üles ja all
     # seome kerimisriba canvas-alaga
     canvas.configure(yscrollcommand=riba.set)
     
-    #paigutame canvase vasakule ja lubale sellel vaba ruumi täita
+    #paigutame canvase vasakule ja lubame sellel vaba ruumi täita
     canvas.pack(side='left', fill='both', expand=True)
     
     #paigutame kerimisriba paremale
