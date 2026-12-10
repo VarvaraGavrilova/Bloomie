@@ -367,6 +367,18 @@ def loo_aken(): #loome programmi peaakna sisu: vasakul aed, paremal ülesanded
     
     loo_stiilid() #kõigepealt määrame ühise kujunduse
     
+    # Loome väljumisnupu akna alumisse paremasse nurka
+    välju_nupp = ttk.Button(
+        aken,
+        text="Välju",
+        style="Väike.TButton",
+        command=aken.destroy
+    )
+
+    # Paigutame nupu alla paremale
+    välju_nupp.pack(side="bottom", anchor="e", padx=24, pady=(0, 10))
+
+    
     päis = tk.Frame(aken, bg=taust) #ülemises osas on programmi nimi ja kokkuvõte
     päis.pack(fill="x", padx=26, pady=(19, 9))
     tk.Label(
