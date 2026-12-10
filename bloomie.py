@@ -31,7 +31,7 @@ roheline = "#47694F"
 hall = "#829A85"
 piir = "#DFE9DB"
 
-pildikaust = Path(__file__).parent / "lilled" #lillepildid asuvad kaustas "lilled", mis on interface.py kõrval
+pildikaust = Path(__file__).parent / "lilled" #lillepildid asuvad kaustas "lilled", mis on bloomie.py kõrval
 
 
 def loenda_tehtud(ülesanded): #loendame, mitu ülesannet on ühes õppeaines tehtud
