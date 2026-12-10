@@ -2,10 +2,10 @@ Bloomie on Pythonis loodav õpirakendus, kus iga õppeaine jaoks on oma lill vir
 
 Programmi käivitamine:
 1. Laadi projekt GitHubist alla.
-2. Ava fail main.py Thonnys.
+2. Ava fail bloomie.py Thonnys.
 3. Käivita programm (F5).
-4. Vali menüüst sobiv tegevus ja järgi juhiseid.
+4. Lisa õppeaineid ja ülesandeid.
 
-Programmi kasutamiseks peavad failid main.py, tasks.py ja aed.py olema samas kaustas.
+Programmi töötamiseks on vaja faile bloomie.py, andmed.py, keritav_ala.py ja kausta lilled.
 
 Programmi autorid: Varvara Gavrilova ja Elmira Rafiyeva.
