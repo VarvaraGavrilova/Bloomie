@@ -14,7 +14,7 @@ Programmi töötamiseks on vaja faile:
 andmed.py, keritav_ala.py ja kausta lilled
 Andmed salvestatakse faili andmed.json
 
-Abivahendid: ChatGPT (piltide genereerimine)
+Abivahendid: ChatGPT (lillepiltide loomine, kasutajaliidese koodi kirjutamisel abistamine ja vigade leidmine).
 """
 
 import tkinter as tk #kasutame tkinteri graafilise kasutajaliidese loomiseks
