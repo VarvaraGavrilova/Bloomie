@@ -104,7 +104,7 @@ def näita_aineid(): #funktsioon, mis kuvab vasakul pool õppeainete kaardid koo
         tk.Label(
             aia_sisu, text="Sinu aed ootab esimest õppeainet!\nLisa üks õppeaine, et alustada.",
             font=(teksti_font, 16), fg=hall, bg=valge, justify="center"
-            ).grid(row=0, column=0, columnspan=2, pady=160, padx=10)
+            ).grid(row=0, column=0, columnspan=2, pady=155, padx=10)
     
     #iga õppeaine saab oma kaardi, kaardid paiknevad kahes veerus
     for indeks, aine in enumerate(ained):
