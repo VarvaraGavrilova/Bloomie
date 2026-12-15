@@ -103,8 +103,8 @@ def näita_aineid(): #funktsioon, mis kuvab vasakul pool õppeainete kaardid koo
     if not ained: #kui õppeaineid veel ei ole, näitame alustamiseks väikest teadet
         tk.Label(
             aia_sisu, text="Sinu aed ootab esimest õppeainet!\nLisa üks õppeaine, et alustada.",
-            font=(teksti_font, 13), fg=hall, bg=valge, justify="center"
-            ).grid(row=0, column=0, columnspan=2, pady=95, padx=10)
+            font=(teksti_font, 16), fg=hall, bg=valge, justify="center"
+            ).grid(row=0, column=0, columnspan=2, pady=160, padx=10)
     
     #iga õppeaine saab oma kaardi, kaardid paiknevad kahes veerus
     for indeks, aine in enumerate(ained):
@@ -171,8 +171,8 @@ def näita_ülesandeid(): #kuvame paremal valitud õppeaine ülesanded
     if valitud_aine not in ained: #kui ühtegi õppeainet ei ole valitud, ei saa ülesandeid näidata
         tk.Label(
             üles_sisu, text="Vali vasakult õppeaine, \net näha selle ülesandeid.",
-            bg=valge, fg=hall, font=(teksti_font, 13), justify="center"
-            ).pack(pady=70)
+            bg=valge, fg=hall, font=(teksti_font, 16), justify="center"
+            ).pack(pady=150)
         return
     
     tehtud = loenda_tehtud(ained[valitud_aine]) #arvutame valitud õppeaine edenemise
