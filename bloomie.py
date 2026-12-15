@@ -1,18 +1,21 @@
-# Projekti nimi: Bloomie
-# Autorid: Elmira Rafiyeva, Varvara Gavrilova
+"""
+Projekti nimi: Bloomie
+Autorid: Elmira Rafiyeva, Varvara Gavrilova
 
-# Bloomie on õppeülesannete haldamise programm, kus iga õppeaine jaoks kasvab virtuaalne lill.
-# Ülesannete täitmisel lill kasvab ja lõpuks õitseb.
+Bloomie on õppeülesannete haldamise programm, kus iga õppeaine jaoks kasvab virtuaalne lill.
+Ülesannete täitmisel lill kasvab ja lõpuks õitseb.
 
-# Programmi käivitamine:
-# 1. Ava fail bloomie.py Thonnys
-# 2. Käivita programm (F5)
-# 3. Lisa õppeaineid ja ülesandeid ning märgi need tehtuks
+Programmi käivitamine:
+1. Ava fail bloomie.py Thonnys
+2. Käivita programm (F5)
+3. Lisa õppeaineid ja ülesandeid ning märgi need tehtuks
 
-# Programmi töötamiseks on vaja faile:
-# andmed.py, keritav_ala.py ja kausta lilled
-# Andmed salvestatakse faili andmed.json
+Programmi töötamiseks on vaja faile:
+andmed.py, keritav_ala.py ja kausta lilled
+Andmed salvestatakse faili andmed.json
 
+Abivahendid: ChatGPT (piltide genereerimine)
+"""
 
 import tkinter as tk #kasutame tkinteri graafilise kasutajaliidese loomiseks
 from pathlib import Path #aitab leida pildikausta asukoha
@@ -34,7 +37,8 @@ piir = "#DFE9DB"
 pildikaust = Path(__file__).parent / "lilled" #lillepildid asuvad kaustas "lilled", mis on bloomie.py kõrval
 
 
-def loenda_tehtud(ülesanded): #loendame, mitu ülesannet on ühes õppeaines tehtud
+def loenda_tehtud(ülesanded):
+    """Loendab tehtud ülesannete arvu"""
     tehtud = 0
     for ülesanne in ülesanded:
         if ülesanne["tehtud"]:
@@ -42,7 +46,8 @@ def loenda_tehtud(ülesanded): #loendame, mitu ülesannet on ühes õppeaines te
     return tehtud
 
 
-def lille_seisund(tehtud, kokku): #lille kasvufaas sõltub sellest, kui suur osa ülesannetest on tehtud
+def lille_seisund(tehtud, kokku):
+    """Määrab lille kasvufaasi tehtud ülesannete järgi."""
     if kokku == 0 or tehtud == 0:       #kui ülesandeid pole või ükski pole tehtud, on lille seeme
         return "Seeme"
     
